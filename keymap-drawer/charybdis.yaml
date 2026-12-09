@@ -83,7 +83,7 @@ layers:
   - KP DIVIDE
   - '*'
   - {t: ▽, type: trans}
-  - Alt+ LEFT
+  - BACK
   - Ctl+ LEFT
   - UP ARROW
   - Ctl+ RIGHT
@@ -95,7 +95,7 @@ layers:
   - '-'
   - Sft+ =
   - {t: ▽, type: trans}
-  - Alt+ RIGHT
+  - FWD
   - LEFT
   - DOWN ARROW
   - RIGHT
@@ -304,6 +304,11 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - BT CLR
+  - {t: BT, h: '0'}
+  - {t: BT, h: '1'}
+  - {t: BT, h: '2'}
+  - {t: BT, h: '3'}
+  - {t: BT, h: '4'}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -311,27 +316,22 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - BT CLR
+  - BLE
+  - USB
+  - OUT TOG
+  - ''
+  - ''
   - {type: held}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - RESET
+  - SENS 75%
+  - SENS 100%
+  - SENS 150%
   - {t: ▽, type: trans}
   - {type: held}
   - {t: ▽, type: trans}
@@ -363,6 +363,12 @@ combos:
   k: ESCAPE
 - p: [36, 47]
   k: set_bt
+- p: [9, 10, 11]
+  k: set_bt
+  l: [QWERTY]
+- p: [34, 35]
+  k: CLR ALL
+  l: [set_bt]
 - p: [10, 22]
   k: HOME
   l: [num_and_fun]
@@ -388,7 +394,7 @@ combos:
   k: RIGHT
   l: [num_and_fun]
 - p: [39, 40]
-  k: '&lt_gt'
+  k: <>
 - p: [43, 44]
   k: '>'
 - p: [0, 12]
