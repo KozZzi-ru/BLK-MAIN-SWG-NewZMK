@@ -1,55 +1,57 @@
 name: Build ZMK firmware
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   keymap_images:
     permissions:
       contents: write
     uses: ./.github/workflows/draw_keymaps.yaml
     with:
-      destination: 'both'
-      artifact_name: 'keymap_raw_files'
-    
+      destination: ${{ github.event_name == 'push' && 'both' || 'artifact' }}
+      artifact_name: keymap_raw_files
+
   build:
-    needs: keymap_images
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+    uses: ./.github/workflows/build-user-config-v2.yml
     with:
       archive_name: firmware_BLK
-      
+
   package_with_keymap:
     needs: [build, keymap_images]
     runs-on: ubuntu-latest
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - name: Download firmware
+        uses: actions/download-artifact@v7
         with:
-          path: artifacts
-          
-      - name: List all downloaded files
+          name: firmware_BLK
+          path: artifacts/firmware_BLK
+      - name: Download keymap
+        uses: actions/download-artifact@v7
+        with:
+          name: keymap_raw_files
+          path: artifacts/keymap_raw_files
+      - name: Validate and package
+        shell: bash
         run: |
-          echo "=== All artifacts structure ==="
-          ls -lah artifacts/
-          find artifacts/ -type f
-          
-      - name: Prepare package folder
-        run: |
+          set -euo pipefail
           mkdir -p firmware_BLK_SVG
-          
-          # Copy UF2 files
-          if [ -d "artifacts/firmware_BLK" ]; then
-            find artifacts/firmware_BLK -name "*.uf2" -exec cp {} firmware_BLK_SVG/ \;
-          fi
-          
-          # Copy SVG file
-          if [ -d "artifacts/keymap_raw_files" ]; then
-            find artifacts/keymap_raw_files -name "*.svg" -exec cp {} firmware_BLK_SVG/ \;
-          fi
-          
-          echo "=== Package contents ==="
+          for shield in charybdis_left charybdis_right settings_reset; do
+            uf2="${shield}-nice_nano__zmk-zmk.uf2"
+            test -s "artifacts/firmware_BLK/$uf2"
+            test -s "artifacts/firmware_BLK/build-info-$shield.txt"
+            cp "artifacts/firmware_BLK/$uf2" "artifacts/firmware_BLK/build-info-$shield.txt" firmware_BLK_SVG/
+          done
+          for ext in svg yaml; do
+            file="$(find artifacts/keymap_raw_files -type f -name "charybdis.$ext" -print -quit)"
+            test -n "$file" && test -s "$file"
+            cp "$file" firmware_BLK_SVG/
+          done
           ls -lah firmware_BLK_SVG/
-          
       - name: Upload final package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: firmware_BLK_SVG
           path: firmware_BLK_SVG/
+          if-no-files-found: error
