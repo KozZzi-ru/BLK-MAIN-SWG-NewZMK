@@ -1,0 +1,6 @@
+name: charybdis-trackball-v2
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

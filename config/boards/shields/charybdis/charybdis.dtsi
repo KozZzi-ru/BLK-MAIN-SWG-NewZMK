@@ -27,6 +27,7 @@
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
         label = "KSCAN";
+        wakeup-source;
 
         diode-direction = "row2col";
         row-gpios
@@ -37,4 +38,9 @@
             , <&gpio1 6 GPIO_ACTIVE_HIGH>
             ;
     };
+};
+
+// P0.09 and P0.10 are matrix GPIOs on both MK2 halves.
+&uicr {
+    nfct-pins-as-gpios;
 };

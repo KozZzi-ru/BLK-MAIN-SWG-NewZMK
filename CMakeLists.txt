@@ -1,0 +1,5 @@
+if(CONFIG_ZMK_POINTING)
+  zephyr_library()
+  zephyr_library_sources(src/charybdis_trackball.c)
+  zephyr_include_directories(${APPLICATION_SOURCE_DIR}/include)
+endif()

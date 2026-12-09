@@ -18,6 +18,22 @@
 
 / {
   input_processors {
+    tb_accel: tb_accel {
+      compatible = "charybdis,input-processor-motion";
+      #input-processor-cells = <0>;
+      mode = "adaptive";
+    };
+    tb_lock_slow: tb_lock_slow {
+      compatible = "charybdis,input-processor-motion";
+      #input-processor-cells = <0>;
+      mode = "axis-lock";
+    };
+    tb_lock_fast: tb_lock_fast {
+      compatible = "charybdis,input-processor-motion";
+      #input-processor-cells = <0>;
+      mode = "axis-lock";
+    };
+
     // Custom scaler for VERTICAL scroll (Y-axis, wheel)
     zip_wheel_scaler: zip_wheel_scaler {
       compatible = "zmk,input-processor-scaler";
@@ -41,21 +57,22 @@
 // Standard trackball processing configuration
 // Configures different trackball behaviors for different layers
 // Order: snipe -> move -> scroll_slow -> scroll (base as fallback)
+// Scroll units are 1/16 detent before host resolution scaling.
 #define CHARYBDIS_TRACKBALL_PROCESSORS \
     snipe { \
         layers = <SNIPE>; \
-        input-processors = <&zip_xy_scaler 1 1>; \
+        input-processors = <&zip_xy_scaler 1 3>; \
     }; \
     \
     move { \
         layers = <AUTO_MOUSE>; \
-        input-processors = <&zip_xy_scaler 1 3>; \
+        input-processors = <&tb_accel>; \
     }; \
     \
     scroll_slow { \
         layers = <NUM_AND_FUN>; \
         input-processors = <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>, \
-                           <&zip_xy_scaler 1 16>, \
+                           <&tb_lock_slow>, \
                            <&zip_xy_to_scroll_mapper>, \
                            <&zip_wheel_scaler 1 8>, \
                            <&zip_hwheel_scaler 1 16>; \
@@ -64,8 +81,8 @@
     scroll { \
         layers = <QWERTY>; \
         input-processors = <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>, \
-                           <&zip_xy_scaler 1 10>, \
+                           <&tb_lock_fast>, \
                            <&zip_xy_to_scroll_mapper>, \
-                           <&zip_wheel_scaler 1 4>, \
-                           <&zip_hwheel_scaler 1 8>; \
+                           <&zip_wheel_scaler 2 5>, \
+                           <&zip_hwheel_scaler 1 5>; \
     };
